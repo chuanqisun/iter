@@ -18,6 +18,7 @@ code-editor-element {
 
 .cm-editor {
   height: 100%;
+  min-width: 0; /* allow horizontal scroll when we turn off linewrap */
   min-height: 32px;
   max-height: var(--max-height);
 

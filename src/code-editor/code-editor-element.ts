@@ -11,6 +11,7 @@ import { chatKeymap } from "./chat-keymap";
 import { chatPanel } from "./chat-panel";
 import { Clipboard } from "./clipboard";
 import "./code-editor-element.css";
+import { lineWrapping } from "./line-wrapping";
 import { syncDispatch } from "./sync";
 
 const dynamicLanguage = new Compartment();
@@ -38,7 +39,7 @@ export class CodeEditorElement extends HTMLElement {
     ...chatPanel(),
     blockActionPlugin,
     Clipboard(),
-    EditorView.lineWrapping,
+    lineWrapping(),
     // base key bindings without tab indent; tab indent is added dynamically
     keymap.of([...chatKeymap(this, this.change$), ...defaultKeymap, ...historyKeymap]),
     githubDark,

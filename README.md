@@ -58,22 +58,23 @@ Recreate the UI of Airbnb with a single screenshot
 
 Mac users, please use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>
 
-| Action               | Shortcut                                                        |
-| -------------------- | --------------------------------------------------------------- |
-| Send message         | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (in any textarea)            |
-| Abort action         | <kbd>Escape</kbd> (when streaming response)                     |
-| Paste as attachment  | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>               |
-| Dictate              | <kbd>Shift</kbd> + <kbd>Space</kbd> (hold to talk)              |
-| Open response editor | <kbd>Enter</kbd> or double click (when focusing response block) |
-| Open artifact editor | <kbd>Enter</kbd> or double click (when focusing artifact block) |
-| Toggle cursor chat   | <kbd>Ctrl</kbd> + <kbd>K</kbd> (in artifact or response editor) |
-| Rerun artifact       | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (in artifact editor)         |
-| Exit editor          | <kbd>Escape</kbd> (in artifact or response editor)              |
-| Select up/down       | <kbd>↑</kbd> / <kbd>↓</kbd>                                     |
-| Create backup        | <kbd>Ctrl</kbd> + <kbd>S</kbd>                                  |
-| Restore backup       | <kbd>Ctrl</kbd> + <kbd>O</kbd>                                  |
-| Export               | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>               |
-| Import               | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>               |
+| Action               | Shortcut                                                |
+| -------------------- | ------------------------------------------------------- |
+| Send message         | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (in any textarea)    |
+| Abort action         | <kbd>Escape</kbd> (when streaming response)             |
+| Paste as attachment  | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>       |
+| Dictate              | <kbd>Shift</kbd> + <kbd>Space</kbd> (hold to talk)      |
+| Open response editor | <kbd>Enter</kbd> or double click (on response block)    |
+| Open artifact editor | <kbd>Enter</kbd> or double click (on artifact block)    |
+| Toggle cursor chat   | <kbd>Ctrl</kbd> + <kbd>K</kbd> (in code editor)         |
+| Toggle linewrap      | <kbd>Alt</kbd> + <kbd>Z</kbd> (in code editor)          |
+| Rerun artifact       | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (in artifact editor) |
+| Exit editor          | <kbd>Escape</kbd> (in code editor)                      |
+| Select up/down       | <kbd>↑</kbd> / <kbd>↓</kbd>                             |
+| Create backup        | <kbd>Ctrl</kbd> + <kbd>S</kbd>                          |
+| Restore backup       | <kbd>Ctrl</kbd> + <kbd>O</kbd>                          |
+| Export               | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>       |
+| Import               | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>       |
 
 ## Directives
 
