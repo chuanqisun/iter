@@ -2,6 +2,7 @@ import type {
   EasyInputMessage,
   Response,
   ResponseCreateParamsStreaming,
+  ResponseInputContent,
   ResponseInputFile,
   ResponseInputImage,
   ResponseInputItem,
@@ -41,9 +42,21 @@ export interface OpenAIConnection extends BaseConnection {
   endpoint?: string;
 }
 
+const INLINE_AUDIO_MIME_TYPES: Record<string, string> = {
+  "audio/wav": "audio/wav",
+  "audio/x-wav": "audio/wav",
+  "audio/wave": "audio/wav",
+  "audio/mpeg": "audio/mpeg",
+  "audio/mp3": "audio/mpeg",
+  "audio/mp4": "audio/mp4",
+  "audio/x-m4a": "audio/mp4",
+  "audio/webm": "audio/webm",
+  "audio/ogg": "audio/ogg",
+};
+
 export class OpenAIProvider implements BaseProvider {
   static type = "openai";
-  static defaultModels = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"];
+  static defaultModels = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"];
 
   parseNewCredentialForm(formData: FormData): OpenAICredential[] {
     const accountName = (formData.get("newAccountName") as string)?.trim() || "openai";
@@ -135,7 +148,10 @@ export class OpenAIProvider implements BaseProvider {
       let latencyMs: number | undefined;
       const stream = client.responses.stream(
         {
-          input: that.getOpenAIMessages(messages, { isSystemMessageSupported: true }),
+          input: that.getOpenAIMessages(messages, {
+            isSystemMessageSupported: true,
+            isAudioInputSupported: that.supportsAudioInput(connection.model),
+          }),
           model: connection.model,
           tools: config.search || config.fetch ? [{ type: "web_search" }] : undefined,
           temperature: options.temperature !== undefined ? config?.temperature : undefined,
@@ -192,10 +208,24 @@ export class OpenAIProvider implements BaseProvider {
       .map((annotation) => ({ url: annotation.url, title: annotation.title }));
   }
 
+  private supportsAudioInput(model: string): boolean {
+    return model.startsWith("gpt-6.3-astra");
+  }
+
+  private getInlineAudioMimeType(mimeType: string): string | undefined {
+    const normalized = mimeType.split(";")[0].trim().toLowerCase();
+    return INLINE_AUDIO_MIME_TYPES[normalized];
+  }
+
+  private normalizeAudioDataUrl(dataUrl: string, mimeType: string): string {
+    return dataUrl.replace(/^data:[^,]*;base64,/i, `data:${mimeType};base64,`);
+  }
+
   private getOpenAIMessages(
     messages: GenericMessage[],
     options?: {
       isSystemMessageSupported?: boolean;
+      isAudioInputSupported?: boolean;
     },
   ): ResponseInputItem[] {
     const convertedMessage = messages.map((message) => {
@@ -222,6 +252,12 @@ export class OpenAIProvider implements BaseProvider {
                     file_data: part.url,
                     filename: part.name,
                   } satisfies ResponseInputFile;
+                } else if (options?.isAudioInputSupported && this.getInlineAudioMimeType(part.type)) {
+                  const audioMimeType = this.getInlineAudioMimeType(part.type)!;
+                  return {
+                    type: "input_audio",
+                    audio_url: this.normalizeAudioDataUrl(part.url, audioMimeType),
+                  } as unknown as ResponseInputContent;
                 } else {
                   const maybeTextFile = tryDecodeDataUrlAsText(part.url);
                   if (maybeTextFile) {

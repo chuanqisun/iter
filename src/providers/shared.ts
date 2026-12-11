@@ -19,19 +19,22 @@ export class OutputIndexPacer {
 
 export function getOpenAIOptions(model: string): ModelParamOptions {
   const reasoningOptions = [];
-  // GPT-6 Astra and the GPT-6.2 family do not support "none" reasoning effort
-  if (model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.2")) {
+  // GPT-6 Astra and the GPT-6.2/6.3 families do not support "none" reasoning effort
+  if (model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.2") || model.startsWith("gpt-6.3")) {
     reasoningOptions.push("low", "medium", "high", "xhigh", "max");
   } else if (model.startsWith("gpt-6")) {
     reasoningOptions.push("none", "low", "medium", "high", "xhigh", "max");
   }
 
   const verbosityOptions = ["low", "medium", "high"];
+  // Flex processing is unavailable on GPT-6.2 and GPT-6.3 models
+  const serviceTier =
+    model.startsWith("gpt-6.2") || model.startsWith("gpt-6.3") ? ["auto", "fast"] : ["auto", "fast", "flex"];
 
   return {
     reasoningEffort: reasoningOptions.length > 0 ? reasoningOptions : undefined,
     verbosity: verbosityOptions.length > 0 ? verbosityOptions : undefined,
-    serviceTier: ["auto", "fast", "flex"],
+    serviceTier,
   };
 }
 

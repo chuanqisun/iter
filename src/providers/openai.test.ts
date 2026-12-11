@@ -16,12 +16,15 @@ vi.mock("openai", () => {
 describe("OpenAIProvider", () => {
   const provider = new OpenAIProvider();
 
-  it("has defaultModels containing only the GPT-6 family", () => {
+  it("has defaultModels containing only the GPT-6 family and migrates gpt-6.2-astra to gpt-6.3-astra", () => {
     expect(OpenAIProvider.defaultModels.length).toBeGreaterThan(0);
     expect(OpenAIProvider.defaultModels.every((m) => m.startsWith("gpt-6"))).toBe(true);
+    expect(OpenAIProvider.defaultModels).toContain("gpt-6.3-astra");
+    expect(OpenAIProvider.defaultModels).not.toContain("gpt-6.2-astra");
   });
 
-  const noNoneEffortModels = ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol"];
+  const noNoneEffortModels = ["gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"];
+  const noFlexTierModels = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"];
 
   it.each(noNoneEffortModels)("returns options for %s without 'none' reasoning effort", (model) => {
     const connection = {
@@ -37,7 +40,7 @@ describe("OpenAIProvider", () => {
     expect(options.reasoningEffort).toEqual(["low", "medium", "high", "xhigh", "max"]);
     expect(options.reasoningEffort).not.toContain("none");
     expect(options.verbosity).toEqual(["low", "medium", "high"]);
-    expect(options.serviceTier).toEqual(["auto", "fast", "flex"]);
+    expect(options.serviceTier).toEqual(noFlexTierModels.includes(model) ? ["auto", "fast"] : ["auto", "fast", "flex"]);
   });
 
   it.each(OpenAIProvider.defaultModels.filter((model) => !noNoneEffortModels.includes(model)))(
@@ -128,5 +131,68 @@ describe("OpenAIProvider", () => {
       cachedInputTokens: 4,
       totalOutputTokens: 12,
     });
+  });
+
+  it("sends inline audio attachments as input_audio on gpt-6.3-astra", async () => {
+    mockStream.mockImplementationOnce(() => {
+      const asyncIterable = (async function* () {
+        yield { type: "response.output_text.delta", delta: "A doorbell rings." };
+      })();
+
+      return Object.assign(asyncIterable, {
+        finalResponse: async () => ({
+          output: [],
+          usage: {
+            output_tokens: 5,
+            input_tokens_details: { cached_tokens: 0 },
+          },
+        }),
+      });
+    });
+
+    const connection = {
+      id: "gpt-6.3-astra:test-id",
+      type: "openai" as const,
+      displayGroup: "openai",
+      displayName: "gpt-6.3-astra",
+      model: "gpt-6.3-astra",
+      apiKey: "test-key",
+    };
+
+    const proxy = provider.getChatStreamProxy(connection);
+    const chunks: string[] = [];
+
+    for await (const chunk of proxy({
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "audio/mpeg", name: "clip.mp3", url: "data:audio/mpeg;base64,SUQz" },
+            { type: "audio/x-wav", name: "sample.wav", url: "data:audio/x-wav;base64,UklGRg==" },
+            { type: "text/plain", url: "data:text/plain;base64,V2hhdCBoYXBwZW5lZD8=" },
+          ],
+        },
+      ],
+    })) {
+      chunks.push(chunk);
+    }
+
+    expect(chunks).toEqual(["A doorbell rings."]);
+    expect(mockStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: "gpt-6.3-astra",
+        input: [
+          {
+            role: "user",
+            content: [
+              { type: "input_audio", audio_url: "data:audio/mpeg;base64,SUQz" },
+              { type: "input_audio", audio_url: "data:audio/wav;base64,UklGRg==" },
+              { type: "input_text", text: "What happened?" },
+            ],
+          },
+        ],
+      }),
+      expect.anything(),
+    );
   });
 });
