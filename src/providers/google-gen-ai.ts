@@ -42,7 +42,7 @@ const OFFICE_AND_OPENDOCUMENT_MIME_TYPES = new Set([
 
 export class GoogleGenAIProvider implements BaseProvider {
   static type = "google-gen-ai";
-  static defaultModels = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen"];
+  static defaultModels = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen", "gemini-helium"];
 
   parseNewCredentialForm(formData: FormData): GoogleGenAICredential[] {
     const accountName = (formData.get("newAccountName") as string)?.trim() || "google-gen-ai";
@@ -102,6 +102,10 @@ export class GoogleGenAIProvider implements BaseProvider {
   }
 
   private getReasoningEffortConfig(model: string): string[] | undefined {
+    // helium: supports minimal through xhigh (default is high)
+    if (model.startsWith("gemini-helium")) {
+      return ["minimal", "low", "medium", "high", "xhigh"];
+    }
     // neon & hydrogen: minimal/thinking_budget return HTTP 400; default is high, xhigh is supported
     if (model.startsWith("gemini-4-neon") || model.startsWith("gemini-4-hydrogen")) {
       return ["low", "medium", "high", "xhigh"];
@@ -221,7 +225,7 @@ export class GoogleGenAIProvider implements BaseProvider {
   }
 
   private supportsOfficeDocuments(model: string): boolean {
-    return model.startsWith("gemini-4-neon");
+    return model.startsWith("gemini-4-neon") || model.startsWith("gemini-helium");
   }
 
   private getGoogleGenAIMessages(

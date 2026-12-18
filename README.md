@@ -39,6 +39,7 @@ Recreate the UI of Airbnb with a single screenshot
   - ✅ Gemini 4 Carbon
   - ✅ Gemini 4 Argon
   - ✅ Gemini 4 Hydrogen
+  - ✅ Gemini Helium
 - xAI\*
   - ✅ Grok 4.6
   - ✅ Grok 4.5

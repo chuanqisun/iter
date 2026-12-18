@@ -235,4 +235,82 @@ describe("GoogleGenAIProvider", () => {
       }),
     );
   });
+
+  it("includes gemini-helium with minimal-to-xhigh thinking levels and Office/OpenDocument support", async () => {
+    expect(GoogleGenAIProvider.defaultModels).toContain("gemini-helium");
+
+    const heliumConnection = {
+      ...mockConnection,
+      id: "gemini-helium:test-id",
+      displayName: "gemini-helium",
+      model: "gemini-helium",
+    };
+
+    const options = provider.getOptions(heliumConnection);
+    expect(options.reasoningEffort).toEqual(["minimal", "low", "medium", "high", "xhigh"]);
+    expect(options.temperature).toBeUndefined();
+    expect(options.serviceTier).toEqual(["auto", "flex", "priority"]);
+
+    const xlsxMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    mockInteractionsCreate.mockImplementationOnce((params) => {
+      expect(params.model).toBe("gemini-helium");
+      expect(params.generation_config.thinking_level).toBe("minimal");
+      expect(params.generation_config.temperature).toBeUndefined();
+      expect(params.input).toEqual([
+        {
+          type: "user_input",
+          content: [
+            {
+              type: "document",
+              mime_type: xlsxMime,
+              data: "UEsDBBQ=",
+            },
+          ],
+        },
+      ]);
+
+      return (async function* () {
+        yield {
+          event_type: "step.delta",
+          delta: { type: "text", text: "Helium response" },
+        };
+        yield {
+          event_type: "interaction.completed",
+          interaction: {
+            status: "completed",
+            usage: {
+              total_cached_tokens: 50,
+              total_output_tokens: 120,
+            },
+          },
+        };
+      })();
+    });
+
+    const proxy = provider.getChatStreamProxy(heliumConnection);
+    const onMetadata = vi.fn();
+    const generator = proxy({
+      messages: [
+        {
+          role: "user",
+          content: [{ type: xlsxMime, name: "budget.xlsx", url: `data:${xlsxMime};base64,UEsDBBQ=` }],
+        },
+      ],
+      reasoningEffort: "minimal",
+      onMetadata,
+    });
+
+    const chunks: string[] = [];
+    for await (const chunk of generator) {
+      chunks.push(chunk);
+    }
+
+    expect(chunks.join("")).toBe("Helium response");
+    expect(onMetadata).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cachedInputTokens: 50,
+        totalOutputTokens: 120,
+      }),
+    );
+  });
 });
